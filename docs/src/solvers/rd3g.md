@@ -127,6 +127,42 @@ The benchmark of the paper is the [car-merging game](../benchmarks/car_merging.m
 
 On 8 cars one iteration costs about 15–20 ms: the second-order node evaluation about 4 ms, the Newton matrix 0.35 ms, the step 7 ms (LSCG) or 11 ms (sparse QR), and each line-search trial about 2 ms. Three things matter for this: automatic differentiation is taken over each cost's support (a per-car cost depends on 5 of the 48 joint variables) and each constraint row's support, the Newton matrix is assembled from the supported columns only, and separable dynamics are differentiated per player. These changes cut the 8-car time from about 710 ms to 180 ms without changing any result.
 
+## Comparison with FALCON
+
+[FALCON](falcon.md) solves the same class of problems (partially decoupled games with coupled constraints) by sequential convexification: one SOCP (Clarabel) per iteration inside a trust region, with an augmented Lagrangian for the coupling constraints. It converges to a point where the active constraints are *exactly* active; RD3G's default point is strictly inside the feasible set. The table compares them on the [car-merging benchmark](../benchmarks/car_merging.md): 20 random initial conditions for each number of cars, one machine, times are means over the converged runs, and costs are the sum of the players' costs on the initial conditions where both solvers converged (the ratio to FALCON's cost on the same runs). The script is `src/solvers/RD3G/test/falcon_comparison.jl`.
+
+FALCON uses `falcon(max_iterations = 300, ϵ_opt = 2e-2, ω_max = 1e6, β = 8.0)`. With its defaults (`ω_max = 1e3`, `β = 2`) it stops short on a few percent of the initial conditions (one of five initial conditions at 4, 5, 6 and 8 cars in a first run; the penalty weight saturates or the infeasibility stalls just above `ϵ_feas`); the settings above converge on all 140 initial conditions of 2–8 cars.
+
+| Cars | FALCON, tuned | RD3G, reference preset | RD3G, `rd3g_paper_options` |
+|------|---------------|------------------------|----------------------------|
+| 2 | 20/20, 42 ms, 13 it | 19/20, 33 ms (14 ms with `:qr`), 7.7 it, cost ×1.38 | 16/20, 52 ms, 21 it, cost ×0.96 |
+| 3 | 20/20, 51 ms, 15 it | 19/20, 21 ms, 6.4 it, cost ×1.48 | 15/20, 108 ms, 20 it, cost ×0.99 |
+| 4 | 20/20, 91 ms, 17 it | 19/20, 75 ms (39 ms), 7.7 it, cost ×1.42 | 8/20, 183 ms, 26 it, cost ×0.99 |
+| 5 | 20/20, 158 ms, 17 it | 15/20, 157 ms (97 ms), 10 it, cost ×1.49 | 8/20, 278 ms, 23 it, cost ×1.01 |
+| 6 | 20/20, 220 ms, 17 it | 14/20, 83 ms (101 ms), 9.9 it, cost ×1.57 | 9/20, 407 ms, 31 it, cost ×0.99 |
+| 7 | 20/20, 325 ms, 17 it | 11/20, 129 ms (164 ms), 11.8 it, cost ×1.49 | 7/20, 431 ms, 26 it, cost ×0.99 |
+| 8 | 20/20, 453 ms, 18 it | 12/20, 180 ms (220 ms), 11.7 it, cost ×1.55 | 7/20, 938 ms, 40 it, cost ×0.98 |
+
+- **Speed per solve.** RD3G's reference preset is up to about 2.5 times faster than FALCON when it converges (180 ms against 453 ms at 8 cars), and about as fast at 4–5 cars; its iterations are cheap (15–18 ms at 8 cars against about 25 ms for one FALCON SOCP).
+- **Robustness.** FALCON (tuned) converged on every initial condition. RD3G converges on 55–95 % of them with the reference preset and on 35–80 % with the paper's barrier schedule, and its failures are line-search stalls. A solver that must succeed should use FALCON here; RD3G fits when a fast, mostly-successful solve with a retry or a fallback is acceptable.
+- **Solution.** The reference preset returns the equilibrium of the barrier-smoothed game: the cars keep 2.11–2.15 against the exclusion radius 2, and the summed cost is 38–57 % higher than FALCON's exact-constraint solution. `rd3g_paper_options` (decreasing barrier weight) reaches the same cost as FALCON (within about 2 %, slightly below it on some runs because FALCON stops at `ϵ_opt = 2e-2`) and active constraints, but at lower robustness and 1.2–2.1 times FALCON's time.
+- RD3G's times are the Phase-8 implementation (derivatives restricted to supports, per-player dynamics Jacobians); the paper's `ρ` schedule constants are IPOPT's and were not tuned for this problem, so the paper-barrier column is not RD3G's best case.
+
+### Where FALCON's time goes
+
+At 8 cars FALCON spends about 80 % of its time in Clarabel's interior-point solves (12–15 iterations of about 1.7 ms on a 1560-variable SOCP, roughly 20–27 ms per SCP iteration), about 11 % in linearising the game, and the rest in the step-acceptance test and SOCP assembly. Clarabel's AMD ordering and symbolic factorization are reused (2 fresh setups against 17 updates in a 19-iteration solve), so the structure caching already works. What was found to speed it up, each measured on 2–8 cars with 20 initial conditions, all keeping 100 % convergence and the same SCP iteration counts:
+
+| Change | Effect |
+|--------|--------|
+| Clarabel `iterative_refinement_enable = false` (not exposed by FALCON; the settings are built in `solve_joint_socp`) | 20–30 % faster at every size (8 cars: 466 → 358 ms; 2 cars: 40 → 21 ms) |
+| plus `socp_tol_loose = socp_tol_tight = 1e-5` | a further 3–6 % (8 cars: 349 ms) |
+| `socp_tol = 1e-4` | 8 cars 327 ms, but 2 cars need 17.6 instead of 13.4 SCP iterations; not recommended |
+| `linear_solver = :cholmod` | slower than the default `:qdldl` (630 against 455 ms at 8 cars) |
+| `linear_solver = :falcon` (the package's own RCM LDL) | about 35 times slower |
+| `equilibrate_enable = false`, larger static regularization | slower |
+
+These were measured on a copy of FALCON with the extra Clarabel settings passed through; they are not in the released package.
+
 ## Capabilities
 
 `:LQGame :NonlinearGame :GNEP :ConstrainedGame :UnconstrainedGame :DiscreteTime :SeparableDynamics :SharedConstraints :OpenLoopPolicies`; returns an `OpenLoopStrategy` and `equilibrium_type = :OpenLoopNash`. `solver_info` holds `:status`, `:residual`, `:residual_trial`, `:max_violation`, `:n_active`, `:barrier_weight`, `:history` (residual, step size, active rows, linear solver used, LSCG iterations, barrier weight per iteration), `:timing` and `:dual_variables` (`:λ_dyn_rd3g`, `:μ_rd3g`, `:ρ_rd3g`). Failures return `converged = false` with a status; numerical errors inside the solve are caught and reported with `:exception`.
