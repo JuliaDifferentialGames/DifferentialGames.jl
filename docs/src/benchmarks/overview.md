@@ -18,6 +18,7 @@ The ecosystem ships a set of benchmark problems so that solvers, learned policie
 |  | [Hallway with communication range](hallway.md) | `HallwayPassing.Communication_v1` | 3 | unicycles (SE(2)) | as above plus a hard convoy constraint (30 s) |
 |  | [Racing](racing.md) | `Racing.AustinNominal_v1` | 2 | dynamic bicycle, Pacejka tyres | stiff nonlinear dynamics, competitive cost |
 |  | [Racing, first hairpin](racing.md#The-hairpin-and-the-50-initial-conditions) | `Racing.AustinHairpin_v1` | 2 | dynamic bicycle | the sharp-corner example of the FALCON figure (30 m segment, 4 s) |
+| Merging | [Car merging](car_merging.md) | `CarMerging.Cars2_v1` … `Cars8_v1` | 2–8 | kinematic bicycles | pairwise collision avoidance that grows quadratically with the number of cars; the benchmark of RD3G |
 | MADDPG tasks | [Cooperative navigation](particle_tasks.md#cooperative_navigation) | MARL | `N` | point masses | cooperation, coverage |
 |  | [Predator–prey](particle_tasks.md#predator_prey) | MARL | `N+1` | point masses | competition, obstacles |
 |  | [Keep-away](particle_tasks.md#keep_away) | MARL | `N+M` | point masses | information asymmetry (in the observation) |
