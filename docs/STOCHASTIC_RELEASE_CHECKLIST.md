@@ -45,3 +45,27 @@ For local work before merging, `Pkg.develop` the sibling checkouts in a scratch 
   observations are rejected.
 - Not implemented: consistent-covariance derivatives, multiplicative noise in the LQ solver, distributionally robust
   chance constraints, optimized risk allocation, MC/scenario/unscented evaluators (interfaces reserved).
+
+## RD3G solver and car-merging benchmark (branches `add-rd3g-solver`, `add-car-merging-case`, `add-rd3g-docs`)
+
+Independent of the stochastic work above except through the same merge order (the packages pin each other on `main`).
+
+1. **DifferentialGamesBase.jl** — no change needed (`:OpenLoopPolicies` is already canonical).
+2. **DifferentialGamesBaseSolvers.jl** — merge `add-rd3g-solver` (adds `RD3G`; **no new dependencies**, only SparseArrays/LinearAlgebra
+   stdlib routines: UMFPACK `lu`, SPQR `qr`, CHOLMOD is not used).
+3. **DifferentialGamesBenchmarks.jl** — merge `add-car-merging-case` (`CAR_MERGING_2_V1 … CAR_MERGING_8_V1`; its tests need no RD3G).
+4. **DifferentialGames.jl** — merge `add-rd3g-docs` last (page `solvers/rd3g.md`, benchmark page, umbrella tests). The docs build and the
+   umbrella `isdefined(DifferentialGames, :RD3G)` test fail until step 2 is on `main`.
+
+Gate:
+
+- [ ] BaseSolvers: full `Pkg.test()` green (1044 tests at the time of writing, including the 262 RD3G unit tests); `.github/workflows/RD3G.yml` green.
+- [ ] Benchmarks: `Pkg.test()` green with `test/car_merging_test.jl`; once step 3 is on `main`, `src/solvers/RD3G/test/rd3g_merging_tests.jl` runs (it is skipped without the benchmark package).
+- [ ] Umbrella: `Pkg.test()` and `julia --project=docs docs/make.jl` (`warnonly = false`).
+- [ ] Run the scaling study (`src/solvers/RD3G/test/paper_study.jl`) and compare with the table on the RD3G page.
+
+Documented limits (do not over-claim): local method; the default barrier weight makes the returned point the equilibrium of the
+barrier-smoothed game; the reference's approximate Jacobian has no descent guarantee (the line search fails on a sizeable fraction of
+6-8 car merging games); the reference LSCG tolerance `1e-5` is too loose on small games (use `linear_solver = :qr`); timings are not
+comparable with the paper's C++ numbers; `Float64` games only.
+

@@ -69,6 +69,7 @@ makedocs(
             "Overview"                  => "benchmarks/overview.md",
             "Hallway passing"           => "benchmarks/hallway.md",
             "Racing"                    => "benchmarks/racing.md",
+            "Car merging"               => "benchmarks/car_merging.md",
             "Multi-agent particle tasks" => "benchmarks/particle_tasks.md",
         ],
         "Mathematical background" => [
@@ -96,6 +97,7 @@ makedocs(
             "iLQGames"            => "solvers/ilqgames.md",
             "ALGAMES"             => "solvers/algames.md",
             "DGSQP"               => "solvers/dgsqp.md",
+            "RD3G"                => "solvers/rd3g.md",
             "FALCON"              => "solvers/falcon.md",
             "InverseLQGames"      => "solvers/invlq.md",
             "LIBR"                => "solvers/libr.md",

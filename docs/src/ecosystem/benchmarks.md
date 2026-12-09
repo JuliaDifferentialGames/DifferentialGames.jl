@@ -29,6 +29,7 @@ Its role in the ecosystem is evaluation: it consumes games (Base) and solutions 
 | Lady in the lake | `LadyInTheLake.Nominal_v1` | asymmetric domain: free-swimming evader vs a pursuer confined to a 1-D shore |
 | LQ formation | `LQFormation.Nominal_v1` | leader/follower LQ Nash game with a known closed-form solution (the analytic reference backbone) |
 | Hallway passing | `HallwayPassing.Nominal_v1` | three unicycles through an S-shaped double-choke corridor, from the FALCON suite ([page](../benchmarks/hallway.md)) |
+| Car merging | `CarMerging.Cars2_v1` … `Cars8_v1` | kinematic-bicycle cars merging from two lanes with pairwise exclusion zones, from the RD3G paper ([page](../benchmarks/car_merging.md)) |
 | Racing (Austin) | `Racing.AustinNominal_v1` | two dynamic-bicycle cars racing head-to-head, from the FALCON suite ([page](../benchmarks/racing.md)) |
 
 The four pursuit–evasion cases are built on the PD-GNEP path and are solved with `ALGAMES` (the turning-rate bounds of the chauffeur and two-cars cases need constraint support). The LQ case is solved exactly by `FNELQ`. The hallway and racing cases are hard non-convex problems that no solver here converges on; see the [benchmark suite](../benchmarks/overview.md) for the full catalogue, including the multi-agent particle tasks of the MADDPG paper.

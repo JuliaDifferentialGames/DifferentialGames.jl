@@ -32,6 +32,9 @@ using LinearAlgebra
         @test isdefined(DifferentialGames, :FNELQ)
         @test isdefined(DifferentialGames, :iLQGames)
         @test isdefined(DifferentialGames, :ALGAMES)
+        @test isdefined(DifferentialGames, :DGSQP)
+        @test isdefined(DifferentialGames, :RD3G)
+        @test isdefined(DifferentialGames, :rd3g_reference_options)
         @test isdefined(DifferentialGames, :SFNELQ)
         @test isdefined(DifferentialGames, :CCiLQGames)
         @test isdefined(DifferentialGames, :StochasticGameProblem)
@@ -139,5 +142,23 @@ using LinearAlgebra
         @test cs.converged
         @test cs.solver_info[:joint_risk_bound] ≈ 0.1
         @test cs.solver_info[:monte_carlo].any_violation <= 0.1 + 0.03
+    end
+
+    @testset "RD3G — constrained two-car game" begin
+        dyn = (xi, ui, p, t) -> ui
+        function player(i, x0, goal)
+            o = 2 * (i - 1)
+            stage = NonlinearStageCost((x, u, p, t) -> 0.05 * sum(abs2, u[o+1:o+2]) + 0.5 * sum(abs2, x[o+1:o+2] .- goal))
+            term = NonlinearTerminalCost((x, p) -> 5.0 * sum(abs2, x[o+1:o+2] .- goal))
+            return PlayerSpec(i, 2, 2, x0, dyn, PlayerObjective(i, stage, term), Any[])
+        end
+        sep = SharedInequality([1, 2]; func = (x, u, p, t) -> [1.5^2 - sum(abs2, x[1:2] - x[3:4])], dim = 1)
+        game = PDGNEProblem([player(1, [0.0, 0.0], [0.0, 0.2]), player(2, [1.0, 0.0], [1.0, -0.2])], [sep], 1.0, 0.1)
+        sol = solve(game, RD3G(linear_solver = :qr))
+        @test sol.converged
+        @test sol.equilibrium_type === :OpenLoopNash
+        @test sol.solver_info[:max_violation] == 0.0              # started inside the exclusion zone, ends outside
+        X = sol.state_trajectory
+        @test all(sum(abs2, X[1:2, k] - X[3:4, k]) >= 1.5^2 - 1e-9 for k in 2:size(X, 2))
     end
 end

@@ -8,6 +8,7 @@ This page is generated from the solvers' `solver_capabilities` and the `_solve` 
 2. **Are there stochastic LQ dynamics?** → `SFNELQ` on a `StochasticGameProblem`.
 3. **Nonlinear dynamics or costs, no constraints, feedback strategies wanted?** → [`iLQGames`](../solvers/ilqgames.md).
 4. **Control bounds, state bounds or shared (coupling) constraints?** → [`ALGAMES`](../solvers/algames.md) (open-loop strategies).
+4a. **Many agents with pairwise collision (or other coupling) constraints, nonlinear dynamics, and speed matters?** → [`RD3G`](../solvers/rd3g.md) (open-loop; Newton on the KKT residual with a barrier for satisfied constraints, fast on merging and racing-style games; local, with a barrier-smoothed solution at its default settings).
 5. **Lexicographic / prioritised objectives?** → [`LIBR`](../solvers/libr.md) on a `LexicographicGameProblem`.
 6. **Convex games with shared constraints, generalized or variational Nash?** → [`YiPavel`](../solvers/yipavel.md) on a `ConvexGameProblem`.
 7. **Recovering cost parameters from observed play?** → [`InverseLQGames`](../solvers/invlq.md) on an `InverseGameProblem`.
@@ -24,6 +25,7 @@ This page is generated from the solvers' `solver_capabilities` and the `_solve` 
 | `iLQGames` | `GameProblem` | `:NonlinearGame :LQGame :UnconstrainedGame :SeparableDynamics :DiscreteTime` | Local feedback-game approximation (`FeedbackStrategy`) | **None** (asserts) |
 | `ALGAMES` | `GameProblem` (`PDGNEProblem`) | `:LQGame :NonlinearGame :GNEP :ConstrainedGame :UnconstrainedGame :DiscreteTime :SeparableDynamics :SharedConstraints` | Open-loop equilibrium approximation (`OpenLoopStrategy`) | Private and shared |
 | `DGSQP` | `GameProblem` (`PDGNEProblem`, `LQGameProblem`) or `OpenLoopGame` | `:LQGame :NonlinearGame :GNEP :ConstrainedGame :UnconstrainedGame :DiscreteTime :SeparableDynamics :SharedConstraints` | Open-loop equilibrium (`OpenLoopStrategy`), one QP per iteration, non-monotone line search | Private and shared |
+| [`RD3G`](../solvers/rd3g.md) | `GameProblem` (`PDGNEProblem`, `LQGameProblem`) | `:LQGame :NonlinearGame :GNEP :ConstrainedGame :UnconstrainedGame :DiscreteTime :SeparableDynamics :SharedConstraints :OpenLoopPolicies` | Open-loop equilibrium of the barrier-smoothed game (`OpenLoopStrategy`), one sparse least-squares Newton step per iteration | Private and shared, inequality and equality |
 | [`FALCON`](../solvers/falcon.md) (soft dependency, `using FALCON`) | `PDGNEProblem` | `:GNEP :NonlinearGame :SeparableDynamics :SharedConstraints :ConstrainedGame :PD_GNEP :DiscreteTime` | Open-loop equilibrium, one joint SOCP per iteration (sequential convexification, augmented Lagrangian, trust region) | Private and shared (coupling) |
 | `LIBR` | `LexicographicGameProblem` | `:LexicographicGame :OpenLoopPolicies :DiscreteTime :SeparableDynamics` | Open-loop; priority-ordered | Collision penalty/slack options (*unverified*) |
 | `YiPavel` | `ConvexGameProblem` | `:ConvexGame :GeneralizedNash :VariationalNash :SharedConstraints :SeparableDynamics :DiscreteTime` | Generalized / variational Nash (per declared capabilities) | Shared |

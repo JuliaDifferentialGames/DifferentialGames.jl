@@ -6,8 +6,8 @@ Umbrella package for N-player differential games. It reexports
 - `DifferentialGamesBase`: problem types (`LQGameProblem`, `LTVLQGameProblem`, `PDGNEProblem`, …),
   costs, constraints, dynamics, solutions (`GNEPSolution`) and the solver interface
   (`GameSolver`, `solve`, `solver_capabilities`);
-- `DifferentialGamesBaseSolvers`: `FNELQ`, `SFNELQ`, `CCiLQGames`, `iLQGames`, `ALGAMES`, `LIBR`,
-  `YiPavel`, `InverseLQGames` and `RecedingHorizonNash`.
+- `DifferentialGamesBaseSolvers`: `FNELQ`, `SFNELQ`, `CCiLQGames`, `iLQGames`, `ALGAMES`, `DGSQP`, `RD3G`,
+  `LIBR`, `YiPavel`, `InverseLQGames`, `RecedingHorizonNash` and `DynamicTubeMPC`.
 
 ```julia
 using DifferentialGames
