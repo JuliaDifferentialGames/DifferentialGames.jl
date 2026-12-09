@@ -57,6 +57,8 @@ makedocs(
             "handle constraints"               => "tutorials/constrained_games.md",
             "solve a stochastic game"          => "tutorials/stochastic_games.md",
             "choose a solver"                  => "basics/solver_selection.md",
+            "train agents on the MADDPG tasks" => "tutorials/marl_particle_tasks.md",
+            "guide learning with a model"      => "tutorials/marl_gps.md",
         ],
         "The ecosystem" => [
             "Overview"                  => "ecosystem/overview.md",
@@ -106,7 +108,9 @@ makedocs(
             "DifferentialGamesMARL"  => "marl/overview.md",
             "Environments and tasks" => "marl/environments.md",
             "MADDPG"                 => "marl/maddpg.md",
+            "MAPPO"                  => "marl/mappo.md",
             "Guided policy search"   => "marl/gps.md",
+            "LQ games with a known answer" => "marl/lq_benchmark.md",
         ],
         "Features" => [
             "Overview & architecture" => "basics/overview.md",

@@ -55,10 +55,12 @@ guidance_diagnostics(g, [env.state])   # (mean_dist, max_dist, saturated_fractio
 ## Known limitations
 
 - **Built-in nonlinear tasks do not work yet.** On `cooperative_navigation` the builder fails: the task's cost indexes the *joint* state, while Base's `expand` passes a player's *own* state slice to a `NonlinearStageCost` (`BoundsError` in `_stage_hessian`). `gps_builder` catches the error and logs `"builder declined"` in `evals.guide_log`, so training continues **unguided**. GPS currently works for games whose costs are LQ (the example above) or written for the slice convention. See [Conventions](../ecosystem/conventions.md).
-- **Not covered by the package's tests**, as the training loop is not.
+- Tested: on an LQ game the guidance law must equal `FNELQ`'s feedback Nash policy at every step, for both players; clamping, diagnostics and a guided training run are tested too. Convergence of guided training is not.
 - Deterministic local solves only; trust-region and outer-loop GPS variants, multiplicative-noise local solves and `local_exploitability` are not ported (`StochasticLQNash` and `local_exploitability` raise errors).
 - The guidance is *local*: it is a linearization around the current greedy rollout and is only meaningful near it.
+- MADDPG only: the nominal rollout (`select_actions`) is defined for MADDPG agents, so [MAPPO](mappo.md) cannot use `gps_builder`.
+- On a stationary (infinite-horizon) LQ game a time-varying guide may have no stationary target; [stationary guidance](lq_benchmark.md#Stationary-guidance-from-the-replay-buffer) is the alternative. The [tutorial](../tutorials/marl_gps.md) runs both.
 
 ## References
 
-The penalty form follows the guided-policy-search literature cited in `src/solver.jl`; the formulation used there is not reproduced or verified in this manual.
+The penalty form follows [Li2026](@cite), as cited in `src/solver.jl`; the formulation used there is not reproduced or verified in this manual.

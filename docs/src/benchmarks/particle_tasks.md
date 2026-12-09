@@ -14,7 +14,7 @@ The experiments of the MADDPG paper ([Lowe2017](@cite)) use a family of six two-
 All four implemented tasks share the same agent model, the damped planar point mass ``\dot p = v,\ \dot v = a\,u - c\,v`` with state ``[p_x, p_y, v_x, v_y]`` and control ``u\in[-1,1]^2``. Each is a `PDGNEProblem`-style game with `SeparableDynamics`, so each runs under `ALGAMES` and `MADDPGEnv`. Defaults follow the paper's horizon (25 steps of 0.1 s).
 
 !!! note "Status"
-    Everything on this page was run against the current sources. The code samples are **not executed** by the documentation build because they pull in `DifferentialGamesMARL.jl` (which depends on Flux). No MARL training result is claimed here: the training loop has no convergence test, see the [audit](https://github.com/JuliaDifferentialGames/DifferentialGames.jl/blob/main/docs/AUDIT.md).
+    Everything on this page was run against the current sources. The code samples are **not executed** by the documentation build because they pull in `DifferentialGamesMARL.jl` (which depends on Flux). No MARL training result is claimed here: the training loop has no convergence test, see the [audit](https://github.com/JuliaDifferentialGames/DifferentialGames.jl/blob/main/docs/AUDIT.md). The [tutorial](../tutorials/marl_particle_tasks.md) trains MADDPG on all four tasks.
 
 ## `cooperative_navigation`
 

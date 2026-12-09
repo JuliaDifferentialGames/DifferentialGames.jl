@@ -51,7 +51,7 @@ Learning curves should show `evals.rewards`: greedy evaluation episodes without 
 
 ## Interpreting results
 
-- **A trained policy is not an equilibrium.** Nothing certifies a Nash equilibrium; check exploitability separately (for example by training a best response against frozen agents: `update_agents!(…; frozen = (…))` supports a frozen opponent).
+- **A trained policy is not an equilibrium.** Nothing certifies a Nash equilibrium; check exploitability separately: exactly on a stationary LQ game ([`lq_exploitability`](lq_benchmark.md)), otherwise by training a best response against frozen agents (`train!(solver, env; init_agents = agents, frozen = [j])` keeps agent `j` fixed).
 - **`track_best` and adversarial games.** A higher *summed* score is not "better" in a zero-sum or competitive game: one side scoring well means the other is losing. Set `track_best = false` for adversarial tasks such as `predator_prey`.
 - **Exploration.** With the default schedule noise falls to ≈0.12 at episode 5 000 and to the 0.02 floor at 25 000. A faster decay makes actors effectively deterministic early and can stall learning.
 - **Reward scale.** Rewards include barrier terms from `constraint_mode = :barrier`; use `barrier_cap` if early training is unstable.
