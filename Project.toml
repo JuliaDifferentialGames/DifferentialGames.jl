@@ -14,7 +14,11 @@ DifferentialGamesBase = {url = "https://github.com/JuliaDifferentialGames/Differ
 DifferentialGamesBaseSolvers = {url = "https://github.com/JuliaDifferentialGames/DifferentialGamesBaseSolvers.jl", rev = "main"}
 
 [compat]
+DifferentialGamesBase = "0.1"
+DifferentialGamesBaseSolvers = "1"
+LinearAlgebra = "1"
 Reexport = "1.2.2"
+Test = "1"
 julia = "1.11"
 
 [extras]
